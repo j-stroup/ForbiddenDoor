@@ -199,7 +199,7 @@ $page = @'
   </main>
 
   <footer>
-    <span>Persistent Door &bull; Est. 2026</span>
+    <span>Persistent Door &bull; <a href="about.html">About</a> &bull; Est. 2026</span>
     <span>{{COUNT}}</span>
   </footer>
 </body>
