@@ -276,6 +276,10 @@ to GitHub. Leave them.
    **Push origin**. The pull request updates by itself.
 4. When you're ready to start something new, go back to Part 3. Starting
    from a fresh, up-to-date `main` each time avoids tangles.
+   
+   You do not need to go through all of these steps for every item that you
+   add. Typically, you really only need to go through these steps once you've 
+   finished making your changes for the day.
 
 ---
 
