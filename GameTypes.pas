@@ -130,7 +130,6 @@ type
     Calling: Byte;            { CL_FIGHTER, CL_MAGE, CL_ROGUE; CL_NONE = not chosen }
     Infamy: Integer;          { Evil deeds; WANTED_AT or more puts a bounty on them }
     DrunkRolledDay: LongInt;  { Day this warrior last robbed a drunk in the alleys }
-    { Bumped on every save; detects the same warrior playing on two nodes }
     SaveCount: LongInt;
   end;
 
@@ -148,6 +147,13 @@ const
   { Skills with Calling CL_NONE are open to everyone; the rest belong to
     one calling. A warrior sees at most 9 skills (keys 1-9), so keep the
     shared skills plus any one calling's skills at 9 or fewer. }
+
+  { ======= BRYCE ========
+    EDIT OR ADD SKILLS (SPELLS) BY COPYING THE FORMAT BELOW. 
+    FOR MPCOST, POWER, MINLEVEL, ETC., USE YOUR BEST JUDGEMENT
+    WE CAN ALWAYS TWEAK IT LATER. ISHEAL: NEEDS TO BE SET TO TRUE OR FALSE DEPENDING ON HEALING OR ATTACK SPELL
+    ====================== }
+
   SKILLS: array[1..13] of TSkill = (
     (Name: 'Ember Spark';         MPCost: 5;  Power: 14;  MinLevel: 1;  IsHeal: False; Calling: CL_NONE),
     (Name: 'Mend Wounds';         MPCost: 8;  Power: 26;  MinLevel: 2;  IsHeal: True;  Calling: CL_NONE),
@@ -181,6 +187,14 @@ const
      Line1: '1 blow in 4 is a critical for double damage. 20% more forest gold.';
      Line2: 'One extra street ambush a day. Calling skills: Poisoned Blade, Shadowstrike.')
   );
+  {==================================================================================}
+
+
+    { ======= BRYCE ========
+    EDIT OR ADD WEAPONS OR ARMOR BY COPYING THE FORMAT BELOW. 
+    FOR STATBONUS, COST, USE YOUR BEST JUDGEMENT
+    WE CAN ALWAYS TWEAK IT LATER 
+    ====================== }
 
   WEAPONS: array[1..15] of TItem = (
     (Name: 'Rusty Dagger';          StatBonus: 2;   Cost: 0),
@@ -214,11 +228,20 @@ const
     (Name: 'Obsidian Bulwark';      StatBonus: 60; Cost: 13500),
     (Name: 'Aegis of South Ridge';  StatBonus: 75; Cost: 20000)
   );
+  {======================================================================}
+
 
   { Forest creatures. A warrior meets any monster whose MinLevel..MaxLevel
     covers their level, so new creatures only need adding here (and the
     array size bumping). Overlapping ranges are fine and add variety.
     Use NO_LEVEL_CAP for creatures that should never stop appearing. }
+
+  { ======= BRYCE ========
+    EDIT OR ADD CREATURES BY COPYING THE FORMAT BELOW. 
+    FOR HP, ATTACK, GOLDREWARD, ETC., USE YOUR BEST JUDGEMENT
+    WE CAN ALWAYS TWEAK IT LATER 
+    ====================== }
+
   MONSTERS: array[1..24] of TMonster = (
     { Tier 1: Levels 1-2 }
     (Name: 'Rabid Timber Wolf';             HP: 20;   Attack: 5;   GoldReward: 22;   XPReward: 24; MinLevel: 1; MaxLevel: 1),
@@ -253,6 +276,7 @@ const
     (Name: 'Dread Sovereign';               HP: 2400; Attack: 198; GoldReward: 4100; XPReward: 3920; MinLevel: 19; MaxLevel: NO_LEVEL_CAP),
     (Name: 'The Ancient Ashen Wyrm';        HP: 2800; Attack: 218; GoldReward: 5200; XPReward: 4800; MinLevel: 19; MaxLevel: NO_LEVEL_CAP)
   );
+  {======================================================================}
 
 function GetKey: Char;
 function ReadInput(MaxLen: Integer; Masked: Boolean): string;
