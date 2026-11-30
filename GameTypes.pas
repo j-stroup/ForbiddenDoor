@@ -55,6 +55,9 @@ const
   BOUNTY_SEIZE_PCT = 25;  { Of the outlaw's vault, seized and added to the bounty }
   PENANCE_PER_DEED = 75;  { Gold per level to atone for one point at the chapel }
 
+  { Most skills one warrior can have unlocked at once (keys 1-9, A-Z) }
+  MAX_SKILL_KEYS = 35;
+
   { A monster MaxLevel meaning it never stops appearing }
   NO_LEVEL_CAP = 32767;
 
@@ -145,8 +148,8 @@ type
 
 const
   { Skills with Calling CL_NONE are open to everyone; the rest belong to
-    one calling. A warrior sees at most 9 skills (keys 1-9), so keep the
-    shared skills plus any one calling's skills at 9 or fewer. }
+    one calling. In a fight a warrior picks from the skills they have
+    unlocked with keys 1-9 then A-Z, so up to MAX_SKILL_KEYS (35) of them. }
 
   { ======= BRYCE ========
     EDIT OR ADD SKILLS (SPELLS) BY COPYING THE FORMAT BELOW. 
@@ -700,6 +703,47 @@ begin
   end;
 end;
 
+{ What a brand-new warrior sees before anything else. Lines are paced so
+  the scene has a moment to land. }
+procedure OpeningStory;
+const
+  BEAT = 900; { Milliseconds between paragraphs }
+begin
+  ClrScr;
+  WriteLn;
+  TextColor(DarkGray);
+  WriteLn('  . . .');
+  Delay(BEAT);
+  WriteLn;
+  TextColor(LightGray);
+  WriteLn('  You awake, disoriented. Cold earth under your back. Grey sky. Ash in the air.');
+  Delay(BEAT);
+  WriteLn;
+  WriteLn('  In your hand is a rusty dagger. It''s dull, and...');
+  Delay(BEAT div 2);
+  TextColor(LightRed);
+  WriteLn('  is that blood on the blade?');
+  TextColor(LightGray);
+  Delay(BEAT);
+  WriteLn;
+  WriteLn('  You don''t remember how you got here. You don''t remember whose blood it is.');
+  Delay(BEAT);
+  WriteLn;
+  WriteLn('  You check your pockets and find 60 pieces of gold. It isn''t much,');
+  WriteLn('  but it might get you an ale and a room for the night at the village');
+  WriteLn('  up ahead.');
+  Delay(BEAT);
+  WriteLn;
+  TextColor(DarkGray);
+  WriteLn('  Through the mist, a handful of lights. A sign, half rotted:');
+  TextColor(Yellow);
+  WriteLn;
+  WriteLn('                         SOUTH RIDGE');
+  TextColor(LightGray);
+  WriteLn;
+  Pause;
+end;
+
 { Appends a brand-new player record to the end of PLAYER.DAT.
   Returns False if the save file could not be opened safely. }
 function CreateNewCharacter(var P: TPlayer; const ChosenName: string): Boolean;
@@ -757,6 +801,7 @@ begin
   P.CryptState := CRYPT_UNROLLED;
   P.LastActive := Now;
   P.SaveCount := 0;
+  OpeningStory;
   ChooseCalling(P, True);
   P.AmbushesLeft := DailyAmbushes(P);
 
@@ -1147,10 +1192,31 @@ begin
   IsChampion := (Champ <> '') and (UpperCase(Champ) = UpperCase(Trim(P.Name)));
 end;
 
+{ Menu key for the Nth skill listed: 1-9, then A-Z }
+function SkillKey(N: Integer): Char;
+begin
+  if N <= 9 then
+    SkillKey := Chr(Ord('0') + N)
+  else
+    SkillKey := Chr(Ord('A') + N - 10);
+end;
+
+{ The reverse of SkillKey; 0 if the key is not a skill key }
+function SkillFromKey(C: Char): Integer;
+begin
+  C := UpCase(C);
+  if (C >= '1') and (C <= '9') then
+    SkillFromKey := Ord(C) - Ord('0')
+  else if (C >= 'A') and (C <= 'Z') then
+    SkillFromKey := Ord(C) - Ord('A') + 10
+  else
+    SkillFromKey := 0;
+end;
+
 function CastCombatSkill(var P: TPlayer; const EnemyName: string; var EnemyHP: LongInt): Boolean;
 var
-  i, Pick, Shown: Integer;
-  Slot: array[1..9] of Integer;
+  i, Pick, Shown, NextLocked: Integer;
+  Slot: array[1..MAX_SKILL_KEYS] of Integer;
   EffectAmt: LongInt;
   Choice: Char;
 begin
@@ -1160,45 +1226,45 @@ begin
   WriteLn('--- Combat Skills (MP: ', P.MP, '/', P.MaxMP, ') ---');
   TextColor(LightGray);
 
-  { Only this warrior's skills are listed, numbered 1..Shown }
+  { Only skills this warrior can use right now are listed, keyed 1-9 then
+    A-Z, so the list stays short. The next one to unlock gets one line. }
   Shown := 0;
+  NextLocked := 0;
   for i := 1 to High(SKILLS) do
-    if SkillUsable(P, i) and (Shown < 9) then
+    if SkillUsable(P, i) then
     begin
-      Inc(Shown);
-      Slot[Shown] := i;
       if P.Level >= SKILLS[i].MinLevel then
       begin
-        if SKILLS[i].Calling <> CL_NONE then
-          TextColor(Yellow);
-        WriteLn('[', Shown, '] ', SKILLS[i].Name, ' (', SKILLS[i].MPCost, ' MP) - Base Power: ', SKILLS[i].Power);
-        TextColor(LightGray);
+        if Shown < MAX_SKILL_KEYS then
+        begin
+          Inc(Shown);
+          Slot[Shown] := i;
+          if SKILLS[i].Calling <> CL_NONE then
+            TextColor(Yellow);
+          WriteLn('[', SkillKey(Shown), '] ', SKILLS[i].Name, ' (', SKILLS[i].MPCost,
+                  ' MP) - Base Power: ', SKILLS[i].Power);
+          TextColor(LightGray);
+        end;
       end
-      else
-      begin
-        TextColor(DarkGray);
-        WriteLn('[', Shown, '] Locked (Requires Level ', SKILLS[i].MinLevel, ')');
-        TextColor(LightGray);
-      end;
+      else if (NextLocked = 0) or (SKILLS[i].MinLevel < SKILLS[NextLocked].MinLevel) then
+        NextLocked := i;
     end;
+  if NextLocked > 0 then
+  begin
+    TextColor(DarkGray);
+    WriteLn('    (Your next skill unlocks at level ', SKILLS[NextLocked].MinLevel, ')');
+    TextColor(LightGray);
+  end;
   WriteLn('[0] Cancel');
   Write('Choose skill: ');
 
-  Choice := GetKey;
+  Choice := UpCase(GetKey);
   WriteLn(Choice);
 
-  if Choice in ['1'..'9'] then
+  Pick := SkillFromKey(Choice);
+  if (Pick >= 1) and (Pick <= Shown) then
   begin
-    Pick := Ord(Choice) - Ord('0');
-    if Pick > Shown then
-      Exit;
     Pick := Slot[Pick];
-
-    if P.Level < SKILLS[Pick].MinLevel then
-    begin
-      WriteLn('You have not unlocked that skill yet.');
-      Exit;
-    end;
 
     if P.MP < SKILLS[Pick].MPCost then
     begin

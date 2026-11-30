@@ -204,10 +204,12 @@ further down the list than what they already own. So:
 - `MinLevel` is the level a warrior must reach to use it.
 - `Calling` says who can use it: `CL_NONE` (everyone), `CL_FIGHTER`,
   `CL_MAGE` or `CL_ROGUE`. No quotes.
-- **Limit:** a warrior can see at most 9 skills (keys 1 to 9). Today every
-  calling already has exactly 9: the 7 shared skills plus 2 of its own.
-  **Check with Jeff before adding a new skill**, or it won't show up in the
-  game. Editing existing skills is fine.
+- In a fight, a warrior picks from the skills they've unlocked with keys
+  1 to 9, then A to Z. That allows up to 35 unlocked at once, so there's
+  plenty of room, but keep each calling's total to 35 or fewer.
+- Skills can go anywhere in the list. Keeping the shared ones first and
+  each calling's own skills grouped under its `{ Fighter }`, `{ Mage }` or
+  `{ Rogue }` comment makes the list easier to read.
 
 ### Don't change anything else
 
