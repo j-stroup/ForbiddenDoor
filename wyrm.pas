@@ -228,10 +228,13 @@ begin
   { 9 Rows (18 Menu Options) }
   PrintDualRow('W', 'Weapon Shop',             'F', 'Enter the Forest (Hunt)');
   PrintDualRow('A', 'Armor Shop',              'G', 'Old Cemetery (Crypt)');
-  if (Hero.Level >= WOOD_MIN_LEVEL) and Hero.WoodSeen then
-    BridgeLabel := 'Footbridge (Shifting Wood)'
+  { The creek changes once a warrior is strong enough to notice }
+  if Hero.Level < WOOD_MIN_LEVEL then
+    BridgeLabel := 'Creek Footbridge (Explore)'
+  else if not Hero.WoodSeen then
+    BridgeLabel := 'The Creek Sounds Wrong...'
   else
-    BridgeLabel := 'Creek Footbridge (Explore)';
+    BridgeLabel := 'Cross into the Shifting Wood';
   PrintDualRow('T', 'Training Grounds',        'C', BridgeLabel);
   PrintDualRow('B', 'South Ridge Bank',        'D', 'Dark Back Alleys');
   PrintDualRow('L', 'Healer''s Hut',            'S', 'Prowl the Streets (PvP)');

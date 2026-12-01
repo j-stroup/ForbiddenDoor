@@ -204,25 +204,86 @@ begin
   Pause;
 end;
 
-{ The first time a warrior of WOOD_MIN_LEVEL comes to the creek }
+{ The first time a warrior of WOOD_MIN_LEVEL comes to the creek. Two
+  paced screens: the bridge itself, then the old woodcutter who knows what
+  it is, and seems to know something about the warrior too. It picks up
+  the threads of the opening story: the ash, the blood, the lost memory. }
 procedure AnnounceWood(var P: TPlayer);
+const
+  BEAT = 900; { Milliseconds between paragraphs }
 begin
   ClrScr;
   TextColor(Magenta);
   WriteLn('--- The Creek Footbridge ---');
+  WriteLn;
   TextColor(LightGray);
-  WriteLn('The creek sounds wrong today. Lower. Slower.');
+  WriteLn('You hear it before you see it. The creek sounds wrong today. Lower.');
+  WriteLn('Slower. Like something breathing in its sleep.');
+  Delay(BEAT);
+  WriteLn;
+  WriteLn('The planks are slick with grey ash. You did not notice it falling.');
+  Delay(BEAT);
   WriteLn;
   WriteLn('On the far bank, the trails you have walked a hundred times are gone.');
-  WriteLn('In their place the trees stand close and dark, and they are not the');
-  WriteLn('same trees. When you look away and back, they have moved.');
+  WriteLn('In their place the trees stand close and black, and they are not the');
+  WriteLn('same trees. You look away. When you look back, they have moved.');
+  Delay(BEAT);
+  WriteLn;
+  WriteLn('Halfway across, a strip of cloth is knotted to the railing, stiff and');
+  Write('brown with old blood. ');
+  Delay(BEAT div 2);
+  TextColor(LightRed);
+  WriteLn('You know that knot.');
+  TextColor(LightGray);
+  Delay(BEAT div 2);
+  WriteLn('You don''t know how you know it.');
+  WriteLn;
+  Pause;
+
+  ClrScr;
+  TextColor(Magenta);
+  WriteLn('--- The Creek Footbridge ---');
+  WriteLn;
+  TextColor(LightGray);
+  WriteLn('An old woodcutter sits on a stump by the bank, running a whetstone along');
+  WriteLn('an axe that is already sharp. He doesn''t look up.');
+  Delay(BEAT);
+  WriteLn;
+  TextColor(Yellow);
+  WriteLn('  "So you see it now. Most never get strong enough to."');
+  Delay(BEAT);
+  WriteLn;
+  WriteLn('  "The Shifting Wood. Every dawn the paths turn over. There are signs in');
+  WriteLn('   there - some tell the truth and some don''t. Follow the true ones and');
+  WriteLn('   you come out the other side. Miss a turn and the Wood keeps you, and');
+  WriteLn('   your purse, till morning."');
+  Delay(BEAT);
+  WriteLn;
+  WriteLn('  "Listen to the Crier. Some mornings the Wood talks in its sleep."');
+  Delay(BEAT);
+  WriteLn;
+  WriteLn('  "The ones who made it through used to come back talking about a town');
+  WriteLn('   on the other side. Same as ours. Same streets, same Inn."');
+  Delay(BEAT div 2);
+  WriteLn('  "Only quiet."');
+  Delay(BEAT);
+  WriteLn;
+  TextColor(LightGray);
+  WriteLn('The whetstone stops. For the first time he looks at you - at the dagger');
+  WriteLn('on your belt, then at your face.');
+  Delay(BEAT);
+  WriteLn;
+  TextColor(Yellow);
+  WriteLn('  "Ash on the wind again. Same as the morning you came walking out of');
+  WriteLn('   those trees."');
+  Delay(BEAT);
   WriteLn;
   TextColor(DarkGray);
-  WriteLn('The old folk of South Ridge have a name for what lies beyond the bridge');
-  WriteLn('for those who have grown strong enough to notice it: the Shifting Wood.');
+  WriteLn('He goes back to his axe, and says nothing more.');
   TextColor(LightGray);
   P.WoodSeen := True;
   SavePlayer(P);
+  WriteLn;
   Pause;
 end;
 
