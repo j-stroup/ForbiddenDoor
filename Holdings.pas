@@ -86,6 +86,7 @@ type
 procedure CollectHoldings(var P: TPlayer);
 procedure ShopTakings(Prop: Integer; const Spender: string; Amount: LongInt);
 procedure PrintProprietor(Prop: Integer);
+function ProprietorName(Prop: Integer): string;
 procedure VisitTownHall(var P: TPlayer);
 
 function DailyTakings(Prop: Integer; Day: LongInt): LongInt;
@@ -423,16 +424,25 @@ begin
   CloseProps(F, A);
 end;
 
-procedure PrintProprietor(Prop: Integer);
+{ Owner of a business, or '' if the Council still holds the deed }
+function ProprietorName(Prop: Integer): string;
 var
   A: TPropArray;
 begin
-  if not ReadProps(A) then
-    Exit;
-  if A[Prop].Owner <> '' then
+  ProprietorName := '';
+  if ReadProps(A) then
+    ProprietorName := A[Prop].Owner;
+end;
+
+procedure PrintProprietor(Prop: Integer);
+var
+  Owner: string;
+begin
+  Owner := ProprietorName(Prop);
+  if Owner <> '' then
   begin
     TextColor(DarkGray);
-    WriteLn('Proprietor: ', A[Prop].Owner);
+    WriteLn('Proprietor: ', Owner);
     TextColor(LightGray);
   end;
 end;

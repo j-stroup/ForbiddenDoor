@@ -380,15 +380,35 @@ end;
 
 { ---- Drawing ---- }
 
-function LoadArt(const FileName: string): Boolean;
+{ Finds an art file: as given (relative to the folder the game runs in,
+  which holds PLAYER.DAT), or else next to the game program itself, so
+  the art folder can sit beside the executable }
+function FindArt(const FileName: string): string;
+var
+  Beside: string;
+begin
+  FindArt := '';
+  if FileExists(FileName) then
+    FindArt := FileName
+  else
+  begin
+    Beside := ExtractFilePath(ParamStr(0)) + FileName;
+    if FileExists(Beside) then
+      FindArt := Beside;
+  end;
+end;
+
+function LoadArt(const Wanted: string): Boolean;
 var
   F: file;
   Got: LongInt;
   OldMode: Byte;
+  FileName: string;
 begin
   LoadArt := False;
   BufLen := 0;
-  if not FileExists(FileName) then
+  FileName := FindArt(Wanted);
+  if FileName = '' then
     Exit;
   OldMode := FileMode;
   FileMode := 0; { Read only, so a busy file still opens }

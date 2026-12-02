@@ -4,7 +4,7 @@ unit Tavern;
 interface
 
 uses
-  Crt, SysUtils, GameTypes, Town, Holdings;
+  Crt, SysUtils, GameTypes, Town, Holdings, AnsiArt;
 
 procedure VisitTavern(var P: TPlayer);
 
@@ -244,27 +244,56 @@ begin
   Pause;
 end;
 
+{ The plain-text Tavern menu, used when art/tavern.ans is missing }
+procedure TextTavernMenu(const P: TPlayer);
+begin
+  ClrScr;
+  TextColor(Yellow);
+  WriteLn('--- The Olde Hallowed Tavern ---');
+  TextColor(LightGray);
+  PrintProprietor(PROP_TAVERN);
+  WriteLn('Smoke hangs thick from the rafters. Dice clatter in the corner.');
+  WriteLn;
+  if P.TavernDone then
+    WriteLn('[B] The Fighting Pit (Closed until tomorrow)')
+  else
+    WriteLn('[B] The Fighting Pit (Daily High-Stakes Brawl Available!)');
+  WriteLn('[R] Read & Carve Wall Rumors');
+  WriteLn('[D] Buy a Mug of Ale (5 gold)');
+  WriteLn('[L] Leave Tavern');
+  WriteLn;
+  Write('Your choice: ');
+end;
+
+{ The Tavern menu as ANSI art (art/tavern.ans), with its live values
+  filled into the art's @-codes. False if the art file is missing. }
+function ArtTavernMenu(const P: TPlayer): Boolean;
+var
+  Owner: string;
+begin
+  ClearArtVars;
+  SetArtVar('NAME', P.Name);
+  SetArtVar('GOLD', IntToStr(P.Gold));
+  SetArtVar('HP', IntToStr(P.HP) + '/' + IntToStr(P.MaxHP));
+  Owner := ProprietorName(PROP_TAVERN);
+  if Owner <> '' then
+    SetArtVar('OWNER', 'Proprietor: ' + Owner)
+  else
+    SetArtVar('OWNER', '');
+  if P.TavernDone then
+    SetArtVar('PIT', '(closed till dawn)')
+  else
+    SetArtVar('PIT', '(brawl tonight!)');
+  ArtTavernMenu := ShowArt('art/tavern.ans');
+end;
+
 procedure VisitTavern(var P: TPlayer);
 var
   Choice: Char;
 begin
   repeat
-    ClrScr;
-    TextColor(Yellow);
-    WriteLn('--- The Olde Hallowed Tavern ---');
-    TextColor(LightGray);
-    PrintProprietor(PROP_TAVERN);
-    WriteLn('Smoke hangs thick from the rafters. Dice clatter in the corner.');
-    WriteLn;
-    if P.TavernDone then
-      WriteLn('[B] The Fighting Pit (Closed until tomorrow)')
-    else
-      WriteLn('[B] The Fighting Pit (Daily High-Stakes Brawl Available!)');
-    WriteLn('[R] Read & Carve Wall Rumors');
-    WriteLn('[D] Buy a Mug of Ale (5 gold)');
-    WriteLn('[L] Leave Tavern');
-    WriteLn;
-    Write('Your choice: ');
+    if not ArtTavernMenu(P) then
+      TextTavernMenu(P);
 
     Choice := UpCase(GetKey);
     WriteLn(Choice);
