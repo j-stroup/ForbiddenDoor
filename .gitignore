@@ -30,3 +30,6 @@ CHAMPION.TXT
 champion.txt
 news.txt
 newsold.txt
+
+# Art viewer built on Linux (no .exe extension)
+tools/ArtView
